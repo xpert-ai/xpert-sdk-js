@@ -188,6 +188,23 @@ describe("ProjectsClient", () => {
 });
 
 describe("AssistantsClient runtime capabilities", () => {
+  it.each([
+    { allowedActions: undefined },
+    { allowedActions: [] },
+    { allowedActions: ["sandbox.service.read"] },
+  ])("preserves optional action grants (%j)", async ({ allowedActions }) => {
+    const client = new Client({
+      apiUrl: "https://xpert.example/api/ai",
+      callerOptions: {
+        fetch: vi.fn<typeof fetch>().mockResolvedValue(
+          jsonResponse({ skills: [], plugins: [], allowedActions })
+        ),
+      },
+    });
+    const result = await client.assistants.getRuntimeCapabilities("assistant");
+    expect(result.allowedActions).toEqual(allowedActions);
+  });
+
   it("scopes runtime capabilities to the selected project", async () => {
     const fetchMock = vi
       .fn<typeof fetch>()

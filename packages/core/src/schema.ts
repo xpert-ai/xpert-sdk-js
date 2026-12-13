@@ -1090,6 +1090,8 @@ export type RuntimeSlashCommand = {
 };
 
 export type RuntimeCapabilitiesResponse = {
+  /** Server-granted runtime actions for the current scope. Absence grants no actions. */
+  allowedActions?: string[];
   skills: RuntimeCapabilitySkill[];
   plugins: RuntimeCapabilityPlugin[];
   subAgents?: RuntimeCapabilitySubAgent[];
