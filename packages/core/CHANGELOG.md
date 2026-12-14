@@ -1,5 +1,17 @@
 # @xpert-ai/xpert-sdk
 
+## 0.31.0
+
+### Minor Changes
+
+- 3740529: Add `conversations.getToolDetail` with scoped, abortable requests and validated, bounded pagination for immutable participant-visible tool input, output and error snapshots.
+
+## 0.30.0
+
+### Minor Changes
+
+- afc85a9: Resolve standalone Assistant workspace files through ContentClient.resolveFile without a Project ID. Keep Project routing and reject explicitly empty scope identifiers.
+
 ## 0.29.0
 
 ### Minor Changes
