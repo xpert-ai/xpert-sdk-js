@@ -1,5 +1,11 @@
 # @xpert-ai/xpert-sdk
 
+## 0.32.0
+
+### Minor Changes
+
+- 4491f12: Expose optional server-granted actions on the Assistant runtime capabilities response.
+
 ## 0.31.0
 
 ### Minor Changes
