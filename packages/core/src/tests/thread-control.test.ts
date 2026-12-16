@@ -2,6 +2,15 @@ import { describe, expect, it, vi } from 'vitest';
 import { Client } from '../index.js';
 
 describe('thread run control', () => {
+  it('sends an explicit force action for just the confirmed run', async () => {
+    const fetch = vi.fn<typeof globalThis.fetch>().mockImplementation(async () => new Response('{}'));
+    const client = new Client({ apiUrl: 'https://xpert.example/api/ai', callerOptions: { fetch } });
+    await client.runs.cancel('thread', 'run', true, 'force');
+    const [url, init] = fetch.mock.calls[0]!;
+    expect(init?.method).toBe('POST');
+    expect((url as URL).pathname).toBe('/api/ai/threads/thread/runs/run/cancel');
+    expect((url as URL).searchParams.get('action')).toBe('force');
+  });
   it.each([true, false])('reads retry availability (%s) without submitting a run', async (canRetry) => {
     const fetch = vi.fn<typeof globalThis.fetch>().mockImplementation(async () =>
       new Response(JSON.stringify({ canRetry })));

@@ -51,6 +51,7 @@ export type ThreadDisplayPause = {
 export type ThreadPauseResult = ThreadRunControl;
 
 export type ThreadRunControl = {
+  recovery?: "recover" | "force";
   executionId: string;
   state: "running" | "pausing" | "paused" | "terminating" | "settling" | "input_wait";
   pauseId?: string;
@@ -106,7 +107,7 @@ export type ChatMessageBranching = {
 
 type MultitaskStrategy = "reject" | "interrupt" | "rollback" | "enqueue";
 
-export type CancelAction = "interrupt" | "rollback";
+export type CancelAction = "interrupt" | "rollback" | "force";
 
 export type Config = {
   /**

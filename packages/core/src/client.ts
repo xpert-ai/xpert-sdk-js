@@ -1748,7 +1748,7 @@ export class RunsClient<
    * @param threadId The ID of the thread.
    * @param runId The ID of the run.
    * @param wait Whether to block when canceling
-   * @param action Action to take when cancelling the run. Possible values are `interrupt` or `rollback`. Default is `interrupt`.
+   * @param action Action to take when cancelling the run. Use `force` only after the server offers recovery for the same stopping run. Default is `interrupt`.
    * @returns
    */
   async cancel(
