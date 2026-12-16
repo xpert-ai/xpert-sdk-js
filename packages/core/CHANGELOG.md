@@ -1,5 +1,11 @@
 # @xpert-ai/xpert-sdk
 
+## 0.33.0
+
+### Minor Changes
+
+- 4bbde7d: Expose the optional `ThreadRunControl.recovery` hint and support the `force` action in `client.runs.cancel` for a stopping run when the server offers recovery. The default cancel action remains `interrupt`.
+
 ## 0.32.0
 
 ### Minor Changes
