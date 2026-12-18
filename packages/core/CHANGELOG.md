@@ -1,5 +1,11 @@
 # @xpert-ai/xpert-sdk
 
+## 0.35.0
+
+### Minor Changes
+
+- ba13971: Include optional scoped CSS in the conversation resource card type.
+
 ## 0.34.0
 
 ### Minor Changes
