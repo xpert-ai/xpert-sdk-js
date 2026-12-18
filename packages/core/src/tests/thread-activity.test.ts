@@ -64,6 +64,7 @@ describe('thread activity subscriptions', () => {
   });
   it.each(openTargets)('preserves $target cards in abortable activity snapshots with a separate cursor', async (open) => {
     const card: ConversationResourceCard = {
+      css: '.title { font-weight: 600; }',
       resource: { namespace: 'plugin', type: 'report', id: 'report' },
       title: 'Results', open,
       content: [

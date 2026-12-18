@@ -21,6 +21,8 @@ export type ResourceCardOpenTarget = {
 );
 
 export interface ConversationResourceCard {
+  /** Optional scoped presentation rules. Host controls and permissions are outside their scope. */
+  css?: string;
   actions?: ResourceCardActionDeclaration[];
   revision?: number;
   resource: { namespace: string; type: string; id: string; artifactId?: string };
