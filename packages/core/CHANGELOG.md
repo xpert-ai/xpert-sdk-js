@@ -1,5 +1,11 @@
 # @xpert-ai/xpert-sdk
 
+## 0.34.0
+
+### Minor Changes
+
+- 73ffc5b: Expose the resource card action request, receipt and declaration types. Add Client.resourceCards.execute with the authenticated client transport, abort support and no automatic request retries.
+
 ## 0.33.0
 
 ### Minor Changes
