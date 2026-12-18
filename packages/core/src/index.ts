@@ -326,6 +326,8 @@ export type {
 
 export type { ThreadActivitySnapshot, ThreadActivityError } from './thread-activity.js';
 
+export type * from './resource-card-action.js';
+export { ResourceCardsClient } from './client.js';
 export { GroupsClient } from './groups.js';
 export { GroupArtifactsClient } from './group-artifacts.js';
 export type * from './artifact-presentation-types.js';

@@ -13,6 +13,7 @@ import type {
 import { isThreadControlView, type ThreadControlView } from './thread-control-view.js';
 import { ContentClient } from './content.js';
 import { isToolDetailPage, type ToolDetailPage, type ToolDetailReference } from './tool-details.js';
+import type { ResourceCardActionRequest, ResourceCardActionResult } from './resource-card-action.js';
 import { GroupsClient, type GroupTransport } from './groups.js';
 import { activityStreamError, isThreadActivitySnapshot, type ThreadActivitySnapshot } from './thread-activity.js';
 import { workspaceFileContentRoute } from './workspace-file-content.js';
@@ -495,6 +496,25 @@ class BaseClient {
     const finalInit = this.onRequest ? await this.onRequest(url, init) : init;
     const response = await this.asyncCaller.fetch(url, finalInit);
     return response.text();
+  }
+}
+
+/** Client for actions bound to persisted resource cards. */
+export class ResourceCardsClient extends BaseClient {
+  constructor(config?: ClientConfig) {
+    // An interrupted confirmation might already have reached the recipient.
+    super({ ...config, callerOptions: { ...config?.callerOptions, maxRetries: 0 } });
+  }
+
+  async execute(
+    request: ResourceCardActionRequest,
+    options?: { signal?: AbortSignal },
+  ): Promise<ResourceCardActionResult> {
+    return this.fetch('/resource-cards/actions', {
+      method: 'POST',
+      json: request,
+      signal: options?.signal,
+    });
   }
 }
 
@@ -2247,6 +2267,7 @@ export class Client<
   public workbench: WorkbenchClient;
   public content: ContentClient;
   public groups: GroupsClient;
+  public resourceCards: ResourceCardsClient;
 
   /**
    * The client for Xpert extension views and their workspace-file grants.
@@ -2299,6 +2320,7 @@ export class Client<
       apiUrl: `${this.config.apiUrl.replace(/\/+$/, "")}/groups/${encodeURIComponent(groupId)}/workbench`,
     });
     client.groups = this.groups;
+    client.resourceCards = this.resourceCards;
     // Native resources use the original authenticated API; only Views use the group namespace.
     client.workbench = this.workbench;
     client.content = this.content;
@@ -2347,6 +2369,7 @@ export class Client<
     this.workbench = new WorkbenchClient(new WorkbenchTransportClient(config));
     this.content = new ContentClient(new WorkbenchTransportClient(config));
     this.groups = new GroupsClient(new GroupsTransportClient(config));
+    this.resourceCards = new ResourceCardsClient(config);
     this.viewHosts = new ViewHostsClient(config);
     this.projects = new ProjectsClient(config);
     this.xperts = new XpertsClient(config);

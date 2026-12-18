@@ -1,3 +1,4 @@
+import type { ResourceCardActionDeclaration } from './resource-card-action.js';
 import type { XpertViewScalar } from './view-extension.js';
 import type { IconDefinition } from './schema.js';
 import type { ResourceCardContent, ResourceCardFileReference } from './resource-card-content.js';
@@ -20,6 +21,8 @@ export type ResourceCardOpenTarget = {
 );
 
 export interface ConversationResourceCard {
+  actions?: ResourceCardActionDeclaration[];
+  revision?: number;
   resource: { namespace: string; type: string; id: string; artifactId?: string };
   title: string;
   description?: string;
