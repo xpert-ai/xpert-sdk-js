@@ -21,6 +21,13 @@ export type ResourceCardOpenTarget = {
 );
 
 export interface ConversationResourceCard {
+  /** Optional presentation group within one reply. It grants no resource access. */
+  group?: {
+    /** Stable, case-sensitive key scoped to the resource namespace. */
+    key: string;
+    /** Public display label, independent of the group's identity. */
+    title?: string;
+  };
   /** Optional scoped presentation rules. Host controls and permissions are outside their scope. */
   css?: string;
   actions?: ResourceCardActionDeclaration[];

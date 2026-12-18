@@ -64,6 +64,7 @@ describe('thread activity subscriptions', () => {
   });
   it.each(openTargets)('preserves $target cards in abortable activity snapshots with a separate cursor', async (open) => {
     const card: ConversationResourceCard = {
+      group: { key: 'report', title: 'Financial statements' },
       css: '.title { font-weight: 600; }',
       resource: { namespace: 'plugin', type: 'report', id: 'report' },
       title: 'Results', open,
@@ -73,7 +74,18 @@ describe('thread activity subscriptions', () => {
         { kind: 'file-list', files: [{ id: 'file', title: 'Report', description: 'PDF', file: { viewKey: 'results', fileKey: 'report', targetId: 'version' } }] },
       ],
     };
-    const data: ThreadActivitySnapshot = { version: 1, threadId: 'thread', runs: [], cards: [{ type: 'resource_card', id: 'card', data: card }] };
+    const data: ThreadActivitySnapshot = {
+      version: 1, threadId: 'thread', runs: [],
+      cards: [
+        { type: 'resource_card', id: 'card', data: card },
+        { type: 'resource_card', id: 'second', data: {
+          ...card, resource: { ...card.resource, id: 'second' }, group: { key: 'report' },
+        } },
+        { type: 'resource_card', id: 'standalone', data: {
+          title: 'Standalone', resource: { ...card.resource, id: 'standalone' }, open,
+        } },
+      ],
+    };
     const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue(new Response(
       `id: snapshot-1\nevent: thread.snapshot\ndata: ${JSON.stringify(data)}\n\n`,
       { headers: { 'content-type': 'text/event-stream' } },
