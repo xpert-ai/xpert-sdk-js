@@ -1,5 +1,13 @@
 # @xpert-ai/xpert-sdk
 
+## 0.38.0
+
+### Minor Changes
+
+- d7dcb9d: Expose background task attempts in thread activity and read their authorized, read-only transcripts from the source thread. Task summaries include the executing agent's avatar when configured.
+
+  `watchActivity` requests indexed updates on compatible servers and continues to yield complete snapshots, including after reconnecting to an older server.
+
 ## 0.37.0
 
 ### Minor Changes
