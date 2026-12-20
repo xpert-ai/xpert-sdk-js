@@ -1,5 +1,11 @@
 # @xpert-ai/xpert-sdk
 
+## 0.36.0
+
+### Minor Changes
+
+- 03ed142: Expose the optional `agentRuns` index on thread activity snapshots. Clients can follow delegated runs on the existing subscription and use transcript revisions to request only new content. Include the optional continuation execution ID for asynchronous worker replies.
+
 ## 0.35.0
 
 ### Minor Changes
