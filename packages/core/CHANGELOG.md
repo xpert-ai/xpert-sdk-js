@@ -1,5 +1,11 @@
 # @xpert-ai/xpert-sdk
 
+## 0.37.0
+
+### Minor Changes
+
+- 03c816b: Expose optional task labels, delegated parent IDs and main conversation anchors on agent run summaries.
+
 ## 0.36.0
 
 ### Minor Changes
