@@ -2,6 +2,13 @@ export type AgentRunSummary = {
   id: string;
   parentId?: string;
   title?: string;
+  /** Short display label for this task, separate from the assistant name. */
+  taskTitle?: string;
+  /** Nearest visible delegated parent and top-level delegated call. */
+  parentRunId?: string;
+  rootRunId?: string;
+  /** Main conversation message containing the top-level call. */
+  anchorMessageId?: string;
   invocationKind: 'sub_agent' | 'external_assistant';
   sourceToolCallId?: string;
   avatar?: unknown;
