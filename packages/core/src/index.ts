@@ -325,7 +325,7 @@ export type {
   TMessageContentResourceCard,
 } from './resource-card.js';
 
-export type { ThreadActivitySnapshot, ThreadActivityError } from './thread-activity.js';
+export type { BackgroundTaskSummary, ThreadActivitySnapshot, ThreadActivityError } from './thread-activity.js';
 
 export type * from './resource-card-action.js';
 export { ResourceCardsClient } from './client.js';

@@ -15,6 +15,7 @@ import { ContentClient } from './content.js';
 import { isToolDetailPage, type ToolDetailPage, type ToolDetailReference } from './tool-details.js';
 import type { ResourceCardActionRequest, ResourceCardActionResult } from './resource-card-action.js';
 import { GroupsClient, type GroupTransport } from './groups.js';
+import { activityIndexReader } from './activity-index.js';
 import { activityStreamError, isThreadActivitySnapshot, type ThreadActivitySnapshot } from './thread-activity.js';
 import { workspaceFileContentRoute } from './workspace-file-content.js';
 import { readViewFilePreviewResponse, type XpertViewFilePreviewRequest, type XpertViewFilePreviewResult } from './view-file-preview.js';
@@ -1379,7 +1380,9 @@ export class ThreadsClient<
 
   /** Observe committed runs and task cards without starting or resuming execution. */
   async *watchActivity(threadId: string, options?: { signal?: AbortSignal; lastEventId?: string }): AsyncGenerator<ThreadActivitySnapshot> {
-    for await (const item of this.joinStream(threadId, options)) {
+    const expand = activityIndexReader(threadId);
+    for await (const item of this.joinStream(threadId, { ...options, activityIndex: true })) {
+      if (item.event === 'thread.index') yield expand(item.id, item.data);
       if (item.event === 'error') throw activityStreamError(item.data);
       if (item.event === 'thread.snapshot' && isThreadActivitySnapshot(item.data) && item.data.threadId === threadId) {
         yield item.data;
@@ -1392,6 +1395,7 @@ export class ThreadsClient<
     options?: {
       signal?: AbortSignal;
       lastEventId?: string;
+      activityIndex?: boolean;
       streamMode?: ThreadStreamMode | ThreadStreamMode[];
     }
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -1405,9 +1409,10 @@ export class ThreadsClient<
         headers: options?.lastEventId
           ? { "Last-Event-ID": options.lastEventId }
           : undefined,
-        params: options?.streamMode
-          ? { stream_mode: options.streamMode }
-          : undefined,
+        params: {
+          ...(options?.streamMode && { stream_mode: options.streamMode }),
+          ...(options?.activityIndex && { activity_index: 1 }),
+        },
       }
     );
     const init =
@@ -1772,10 +1777,22 @@ export class RunsClient<
 
   /** Merge updates by id, display by firstSeq, and acknowledge nextCursor. */
   async getTranscript(
+    threadId: string, runId: string, options: ReadRequestOptions & {
+      background: true; targetConversationId?: string; targetThreadId?: string; after?: number; limit?: number;
+    }
+  ): Promise<Omit<import("./agent-transcript.js").AgentTranscriptPage, 'run'> & {
+    run: import('./thread-activity.js').BackgroundTaskSummary;
+  }>;
+  async getTranscript(
+    threadId: string, runId: string, options?: ReadRequestOptions & { after?: number; limit?: number }
+  ): Promise<import("./agent-transcript.js").AgentTranscriptPage>;
+  async getTranscript(
     threadId: string,
     runId: string,
-    options: ReadRequestOptions & { after?: number; limit?: number } = {}
-  ): Promise<import("./agent-transcript.js").AgentTranscriptPage> {
+    options: ReadRequestOptions & { background?: boolean; targetConversationId?: string; targetThreadId?: string; after?: number; limit?: number } = {}
+  ): Promise<Omit<import("./agent-transcript.js").AgentTranscriptPage, 'run'> & {
+    run: import('./thread-activity.js').BackgroundTaskSummary | import("./agent-transcript.js").AgentRunSummary;
+  }> {
     const { signal, ...params } = options;
     return this.fetch(`/threads/${encodeURIComponent(threadId)}/runs/${encodeURIComponent(runId)}/transcript`, { signal, params });
   }

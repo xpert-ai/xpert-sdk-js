@@ -104,3 +104,82 @@ describe('agent activity discovery', () => {
     }
   });
 });
+
+describe('independent background tasks', () => {
+  const task = {
+    id: 'attempt-2', title: 'Illustration', attempt: 2, conversationId: 'job', threadId: 'job-thread',
+    createdAt: '2026-01-01', updatedAt: '2026-01-02', status: 'success', transcriptVersion: 42,
+  };
+  const snapshot = { version: 1, threadId: 'origin', runs: [], cards: [] };
+  it('keeps attempt discovery separate and rejects unsafe or malformed entries', () => {
+    expect(isThreadActivitySnapshot({ ...snapshot, backgroundTasks: [task] })).toBe(true);
+    const avatar = { url: '/illustrator.webp', emoji: { id: 'smile' } };
+    expect(isThreadActivitySnapshot({ ...snapshot, backgroundTasks: [{ ...task, avatar }] })).toBe(true);
+    for (const invalid of [[], { url: 42 }, { emoji: { id: false } }]) {
+      expect(isThreadActivitySnapshot({ ...snapshot, backgroundTasks: [{ ...task, avatar: invalid }] })).toBe(false);
+    }
+    for (const patch of [{ inputs: {} }, { prompt: 'private' }, { threadId: '' }, { anchorMessageId: [] }, { businessOutcome: {} }, { attempt: 0 }, { transcriptVersion: -1 }]) {
+      expect(isThreadActivitySnapshot({ ...snapshot, backgroundTasks: [{ ...task, ...patch }] })).toBe(false);
+    }
+  });
+
+  it('loads a job through the authorized source thread with both target identifiers', async () => {
+    const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue(Response.json({
+      run: task, items: [], nextCursor: 0, hasMore: false,
+    }));
+    const client = new Client({ apiUrl: 'https://xpert.example/api/ai', callerOptions: { fetch, maxRetries: 0 } });
+    const page = await client.runs.getTranscript('source', task.id, {
+      background: true, targetConversationId: task.conversationId, targetThreadId: task.threadId,
+    });
+    expect(page.run.attempt).toBe(2);
+    const url = new URL(String(fetch.mock.calls[0][0]));
+    expect(url.pathname).toBe('/api/ai/threads/source/runs/attempt-2/transcript');
+    expect(Object.fromEntries(url.searchParams)).toMatchObject({
+      background: 'true', targetConversationId: 'job', targetThreadId: 'job-thread',
+    });
+  });
+});
+
+describe('per-connection activity index', () => {
+  const first = {
+    version: 1, threadId: 'source', cards: [], runs: [],
+    agentRuns: ['sync','async','nested'].map((id) => ({
+      id, invocationKind: 'sub_agent', avatar: 0, transcriptVersion: 1,
+    })),
+    backgroundTasks: [{
+      id: 'job', title: 'Illustration', attempt: 1, createdAt: 'now', updatedAt: 'now', status: 'running',
+      conversationId: 'job', threadId: 'worker', transcriptVersion: 1, avatar: 0,
+    }],
+  };
+  const initial = { ...first, avatars: [{ url: '/illustration.webp' }] };
+  const delta = { ...first, baseId: 'i0', agentRuns: [0, { ...first.agentRuns[1], status: 'success' }, 2], backgroundTasks: [0] };
+  function watch(...frames: unknown[]) {
+    const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue(new Response(
+      frames.map((data, i) => 'id: i'+i+'\nevent: thread.index\ndata: '+JSON.stringify(data)+'\n\n').join(''),
+      {headers: {'content-type': 'text/event-stream'}}
+    ));
+    const client = new Client({apiUrl:'https://xpert.example/api/ai',callerOptions:{fetch}});
+    return {stream: client.threads.watchActivity('source'),fetch};
+  }
+  it('rebuilds complete snapshots through out-of-order completions, removals and a table reset', async () => {
+    const {stream, fetch} = watch(initial,delta,{...delta,baseId:'i1',agentRuns:[0,1],backgroundTasks:[]},
+      {...initial, avatars:[{url:'/new.webp'}]});
+    const items = [];
+    for await (const value of stream) items.push(value);
+    expect((fetch.mock.calls[0][0] as URL).searchParams.get('activity_index')).toBe('1');
+    expect(items[1].agentRuns?.[1]).toMatchObject({id:'async',status:'success',avatar:initial.avatars[0]});
+    expect(items[1].backgroundTasks).toEqual(items[0].backgroundTasks);
+    expect(items[2].agentRuns).toHaveLength(2);
+    expect(items[2].backgroundTasks).toEqual([]);
+    expect(items[3].backgroundTasks?.[0].avatar?.url).toBe('/new.webp');
+    expect(items[0]).not.toHaveProperty('avatars');
+  });
+  it('requires a complete first frame after reconnect and rejects wrong bases and invalid references', async () => {
+    await expect(watch(delta).stream.next()).rejects.toThrow(/activity index/);
+    for (const change of [{baseId:'lost'}, {threadId:'other'}, {agentRuns:[1]}, {agentRuns:[{...first.agentRuns[0],avatar:1}]}, {runs:[0]}]) {
+      const {stream} = watch(initial,{...delta,...change});
+      await stream.next();
+      await expect(stream.next()).rejects.toThrow(/activity index/);
+    }
+  });
+});
