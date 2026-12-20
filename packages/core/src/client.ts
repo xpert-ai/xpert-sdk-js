@@ -981,7 +981,7 @@ export class ThreadsClient<
     threadId: string,
     input: { messageId: string; widgetId: string; action: string; context: Record<string, unknown> },
     options?: ReadRequestOptions
-  ): Promise<{ refresh?: "thread" }> {
+  ): Promise<{ refresh?: "thread" | "widget" }> {
     const segments = [threadId, input.messageId, input.widgetId, input.action];
     if (segments.some(segment => !segment || segment === "." || segment === "..")) {
       throw new TypeError("Invalid Widget action address");
