@@ -1757,6 +1757,29 @@ export class RunsClient<
     return this.fetch<Run>(`/threads/${threadId}/runs/${runId}`, { signal: options?.signal });
   }
 
+  /** Read delegated executions belonging to an authorized thread. */
+  async listAgentRuns(
+    threadId: string,
+    options: ReadRequestOptions & {
+      after?: number;
+      limit?: number;
+      invocationKind?: "sub_agent" | "external_assistant";
+    } = {}
+  ): Promise<import("./agent-transcript.js").AgentRunPage> {
+    const { signal, ...params } = options;
+    return this.fetch(`/threads/${encodeURIComponent(threadId)}/agent-runs`, { signal, params });
+  }
+
+  /** Merge updates by id, display by firstSeq, and acknowledge nextCursor. */
+  async getTranscript(
+    threadId: string,
+    runId: string,
+    options: ReadRequestOptions & { after?: number; limit?: number } = {}
+  ): Promise<import("./agent-transcript.js").AgentTranscriptPage> {
+    const { signal, ...params } = options;
+    return this.fetch(`/threads/${encodeURIComponent(threadId)}/runs/${encodeURIComponent(runId)}/transcript`, { signal, params });
+  }
+
   /** Read lifecycle and business outcome only; presentation and history remain on get(). */
   async getStatus(threadId: string, runId: string): Promise<Run> {
     return this.fetch<Run>(`/threads/${threadId}/runs/${runId}/status`);
@@ -2219,6 +2242,9 @@ export class Client<
   TUpdateType = TStateType,
   TCustomEventType = unknown
 > {
+  /** Enables negotiation of separated run transcripts with compatible servers. */
+  static readonly supportsAgentTranscript = true;
+
   /**
    * The client for interacting with assistants.
    */

@@ -9,6 +9,7 @@ export {
   XpertsClient,
   getApiKey,
 } from './client.js';
+export type { AgentRunSummary, AgentTranscriptItem, AgentTranscriptPage, AgentRunPage } from './agent-transcript.js';
 export { HTTPError } from './utils/async_caller.js';
 export type {
   XpertViewFilePreviewRequest,
