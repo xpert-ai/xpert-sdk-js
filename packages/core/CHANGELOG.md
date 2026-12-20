@@ -1,5 +1,12 @@
 # @xpert-ai/xpert-sdk
 
+## 0.35.0
+
+### Minor Changes
+
+- bd3388f: Add `client.runs.listAgentRuns` and `client.runs.getTranscript` to list delegated sub-agent and external assistant runs in a thread and read their transcripts incrementally. Export the run and transcript types and expose `Client.supportsAgentTranscript` for feature detection.
+- ba13971: Include optional scoped CSS in the conversation resource card type.
+
 ## 0.34.0
 
 ### Minor Changes
