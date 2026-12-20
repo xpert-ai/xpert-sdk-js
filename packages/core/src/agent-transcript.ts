@@ -15,6 +15,8 @@ export type AgentRunSummary = {
     context: 'fork' | 'task';
     returnMode: 'sync' | 'async';
     notification?: string;
+    /** Root execution that consumed this worker result in a separate assistant turn. */
+    continuationExecutionId?: string;
   };
   lastActivity?: {
     type: 'message' | 'tool' | 'result';

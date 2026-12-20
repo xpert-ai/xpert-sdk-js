@@ -27,6 +27,8 @@ export interface ThreadActivitySnapshot {
   threadId: string;
   controlView?: ThreadControlView;
   runs: Array<{ id: string; status: string; updatedAt: string; createdAt: string; messageRevision: string; messageCount?: number }>;
+  /** Complete child execution index for this thread. An omitted index means discovery is unavailable. */
+  agentRuns?: import('./agent-transcript.js').AgentRunSummary[];
   cards: TMessageContentResourceCard[];
 }
 
@@ -36,6 +38,13 @@ export function isThreadActivitySnapshot(value: unknown): value is ThreadActivit
       !('runs' in value) || !Array.isArray(value.runs) ||
       !('cards' in value) || !Array.isArray(value.cards)) return false;
   if ('controlView' in value && value.controlView !== undefined && !isThreadControlView(value.controlView)) return false;
+  if ('agentRuns' in value && value.agentRuns !== undefined &&
+      (!Array.isArray(value.agentRuns) || !value.agentRuns.every((item: unknown) =>
+        !!item && typeof item === 'object' && !('inputs' in item) &&
+        'id' in item && typeof item.id === 'string' && item.id.length > 0 &&
+        'invocationKind' in item && (item.invocationKind === 'sub_agent' || item.invocationKind === 'external_assistant') &&
+        'transcriptVersion' in item && typeof item.transcriptVersion === 'number' &&
+        Number.isSafeInteger(item.transcriptVersion) && item.transcriptVersion >= 0))) return false;
   // Card payloads use the shared resource-card parser at the rendering boundary.
   return value.runs.every((run: unknown) => !!run && typeof run === 'object' &&
     'id' in run && typeof run.id === 'string' &&

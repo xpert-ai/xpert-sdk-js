@@ -91,3 +91,16 @@ describe('thread activity subscriptions', () => {
     expect(init?.signal?.aborted).toBe(true);
   });
 });
+
+describe('agent activity discovery', () => {
+  it('distinguishes unsupported, empty, and populated snapshots and rejects unsafe identities', () => {
+    const base: ThreadActivitySnapshot = { version: 1, threadId: 't', runs: [], cards: [] };
+    const run = { id: 'id', invocationKind: 'sub_agent', transcriptVersion: 0 } as const;
+    expect(isThreadActivitySnapshot(base)).toBe(true);
+    expect(isThreadActivitySnapshot({ ...base, agentRuns: [] })).toBe(true);
+    expect(isThreadActivitySnapshot({ ...base, agentRuns: [run, { ...run, id: 'expert', invocationKind: 'external_assistant' }] })).toBe(true);
+    for (const invalid of [{ id: '' }, { invocationKind: 'root' }, { inputs: 'private' }, { transcriptVersion: -1 }, { transcriptVersion: 0.5 }]) {
+      expect(isThreadActivitySnapshot({ ...base, agentRuns: [{ ...run, ...invalid }] })).toBe(false);
+    }
+  });
+});
