@@ -9,6 +9,7 @@ export {
   XpertsClient,
   getApiKey,
 } from './client.js';
+export type { AgentRunSummary, AgentTranscriptItem, AgentTranscriptPage, AgentRunPage } from './agent-transcript.js';
 export { HTTPError } from './utils/async_caller.js';
 export type {
   XpertViewFilePreviewRequest,
@@ -324,7 +325,7 @@ export type {
   TMessageContentResourceCard,
 } from './resource-card.js';
 
-export type { ThreadActivitySnapshot, ThreadActivityError } from './thread-activity.js';
+export type { BackgroundTaskSummary, ThreadActivitySnapshot, ThreadActivityError } from './thread-activity.js';
 
 export type * from './resource-card-action.js';
 export { ResourceCardsClient } from './client.js';

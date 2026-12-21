@@ -1,5 +1,32 @@
 # @xpert-ai/xpert-sdk
 
+## 0.38.0
+
+### Minor Changes
+
+- d7dcb9d: Expose background task attempts in thread activity and read their authorized, read-only transcripts from the source thread. Task summaries include the executing agent's avatar when configured.
+
+  `watchActivity` requests indexed updates on compatible servers and continues to yield complete snapshots, including after reconnecting to an older server.
+
+## 0.37.0
+
+### Minor Changes
+
+- 03c816b: Expose optional task labels, delegated parent IDs and main conversation anchors on agent run summaries.
+
+## 0.36.0
+
+### Minor Changes
+
+- 03ed142: Expose the optional `agentRuns` index on thread activity snapshots. Clients can follow delegated runs on the existing subscription and use transcript revisions to request only new content. Include the optional continuation execution ID for asynchronous worker replies.
+
+## 0.35.0
+
+### Minor Changes
+
+- bd3388f: Add `client.runs.listAgentRuns` and `client.runs.getTranscript` to list delegated sub-agent and external assistant runs in a thread and read their transcripts incrementally. Export the run and transcript types and expose `Client.supportsAgentTranscript` for feature detection.
+- ba13971: Include optional scoped CSS in the conversation resource card type.
+
 ## 0.34.0
 
 ### Minor Changes
