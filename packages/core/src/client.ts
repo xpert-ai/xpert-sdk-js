@@ -1,3 +1,4 @@
+import type { ProjectSetupNewPreviewInput, ProjectSetupPreview, ProjectSetupCreateInput, ProjectSetupCreateResult, ProjectSetupPreviewInput, ProjectSetupApplyInput, ProjectSetupResult, ProjectPipelineSavedConfiguration } from "./project-setup.js";
 import type { XpertViewLocalDraftBinding } from './view-extension.js';
 import type { ConversationSidebarPatch, ConversationSidebarQuery, ConversationSidebarState } from './conversation-sidebar.js';
 import type {
@@ -272,7 +273,7 @@ function deriveXpertApiUrl(
     | "view-hosts"
     | "workspace-files"
     | "xpert"
-    | "xpert-project"
+    | "ai/projects"
     | "xpert-workspace"
 ): string | undefined {
   if (!apiUrl) return undefined;
@@ -2397,11 +2398,23 @@ function workspaceFileListParams(options: XpertWorkspaceFileListOptions) {
   };
 }
 
+// A lost response may follow a committed project. Never replay a confirmation.
+class ProjectSetupWrites extends BaseClient {
+  submit<T>(path: string, input: ProjectSetupCreateInput | ProjectSetupApplyInput, signal?: AbortSignal) {
+    return this.fetch<T>(path, { method: "POST", json: input, signal });
+  }
+}
+
 export class ProjectsClient extends BaseClient {
+  private readonly setupWrites: ProjectSetupWrites;
+
   constructor(config?: ClientConfig) {
-    super({
+    const apiUrl = deriveXpertApiUrl(config?.apiUrl, "ai/projects");
+    super({ ...config, apiUrl });
+    this.setupWrites = new ProjectSetupWrites({
       ...config,
-      apiUrl: deriveXpertApiUrl(config?.apiUrl, "xpert-project"),
+      apiUrl,
+      callerOptions: { ...config?.callerOptions, maxRetries: 0 },
     });
   }
 
@@ -2434,6 +2447,26 @@ export class ProjectsClient extends BaseClient {
       json: input,
       signal: options.signal,
     });
+  }
+
+  async previewSetup(input: ProjectSetupNewPreviewInput, options?: { signal?: AbortSignal }): Promise<ProjectSetupPreview> {
+    return this.fetch<ProjectSetupPreview>("/pipeline-setup/preview", { method: "POST", json: input, signal: options?.signal });
+  }
+
+  async createWithSetup(input: ProjectSetupCreateInput, options?: { signal?: AbortSignal }): Promise<ProjectSetupCreateResult> {
+    return this.setupWrites.submit<ProjectSetupCreateResult>("/pipeline-setup/create", input, options?.signal);
+  }
+
+  async previewExistingSetup(projectId: string, input: ProjectSetupPreviewInput, options?: { signal?: AbortSignal }): Promise<ProjectSetupPreview> {
+    return this.fetch<ProjectSetupPreview>(`/${encodeURIComponent(projectId)}/pipeline-setup/preview`, { method: "POST", json: input, signal: options?.signal });
+  }
+
+  async applySetup(projectId: string, input: ProjectSetupApplyInput, options?: { signal?: AbortSignal }): Promise<ProjectSetupResult> {
+    return this.setupWrites.submit<ProjectSetupResult>(`/${encodeURIComponent(projectId)}/pipeline-setup/apply`, input, options?.signal);
+  }
+
+  async getSetupBinding(projectId: string, bindingId: string, options?: { signal?: AbortSignal }): Promise<ProjectPipelineSavedConfiguration> {
+    return this.fetch<ProjectPipelineSavedConfiguration>(`/${encodeURIComponent(projectId)}/pipelines/configurations/${encodeURIComponent(bindingId)}`, { params: { protocol: 3 }, signal: options?.signal });
   }
 
   async types(options: { xpertId?: string; signal?: AbortSignal } = {}): Promise<XpertProjectTypeCatalog> {

@@ -35,7 +35,7 @@ describe("ProjectsClient", () => {
     const controller = new AbortController();
     await expect(client.projects.create(input, { signal: controller.signal })).resolves.toEqual(project);
     const [url, init] = fetchMock.mock.calls[0];
-    expect((url as URL).pathname).toBe("/api/xpert-project");
+    expect((url as URL).pathname).toBe("/api/ai/projects");
     expect(init?.method).toBe("POST");
     expect(JSON.parse(String(init?.body))).toEqual(input);
     expect(init?.headers).toMatchObject({
@@ -75,7 +75,7 @@ describe("ProjectsClient", () => {
     );
 
     const [url, init] = fetchMock.mock.calls[0] ?? [];
-    expect((url as URL).pathname).toBe("/api/xpert-project/available");
+    expect((url as URL).pathname).toBe("/api/ai/projects/available");
     expect((url as URL).searchParams.get("xpertId")).toBe("xpert/1");
     expect((url as URL).searchParams.get("status")).toBe("active");
     expect((url as URL).searchParams.get("skip")).toBe("0");
@@ -103,8 +103,8 @@ describe("ProjectsClient", () => {
     expect(urls[0].searchParams.get("applicationKey")).toBe(ref.applicationKey);
     expect(urls[0].searchParams.get("projectTypeKey")).toBe("case");
     expect(urls[0].searchParams.get("search")).toBe("电机 / 10%");
-    expect(urls[1].pathname).toBe("/api/xpert-project/types");
-    expect(urls[2].pathname).toBe("/api/xpert-project/type-entry");
+    expect(urls[1].pathname).toBe("/api/ai/projects/types");
+    expect(urls[2].pathname).toBe("/api/ai/projects/type-entry");
     expect(urls[2].searchParams.get("projectId")).toBe("project");
     expect(fetchMock.mock.calls[2][1]?.signal).toBe(controller.signal);
     expect(onRequest).toHaveBeenCalledTimes(3);
@@ -126,7 +126,7 @@ describe("ProjectsClient", () => {
 
     await expect(client.projects.get("project/1")).resolves.toEqual(project);
     expect((fetchMock.mock.calls[0]?.[0] as URL).pathname).toBe(
-      "/api/xpert-project/project%2F1"
+      "/api/ai/projects/project%2F1"
     );
   });
 
@@ -180,7 +180,7 @@ describe("ProjectsClient", () => {
     ).resolves.toEqual(files);
 
     const [url, init] = fetchMock.mock.calls[0] ?? [];
-    expect((url as URL).pathname).toBe("/api/xpert-project/project%2F1/files");
+    expect((url as URL).pathname).toBe("/api/ai/projects/project%2F1/files");
     expect((url as URL).searchParams.get("path")).toBe("briefs");
     expect((url as URL).searchParams.get("deepth")).toBe("8");
     expect(init?.headers).toMatchObject({ "x-api-key": "secret" });

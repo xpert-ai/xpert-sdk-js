@@ -343,3 +343,30 @@ export * from './conversation-resource-types.js';
 
 export type { XpertViewLocalDraftBinding, WorkbenchContentDraftRequest, LocalDraftSummary, LocalDraftValue } from './view-extension.js';
 export * from './tool-details.js';
+
+export type {
+  ProjectSetupBudget,
+  ProjectSetupRuntime,
+  ProjectSetupField,
+  ProjectPipelineConfigurationForm,
+  ProjectPipelineSavedConfiguration,
+  ProjectPipelineEntryAssistant,
+  ProjectPipelineScenarioTarget,
+  ProjectPipelineScenario,
+  ProjectSetupChoice,
+  ProjectSetupPreviewInput,
+  ProjectSetupInitialSettings,
+  ProjectSetupInitialPipeline,
+  ProjectSetupNewPreviewInput,
+  ProjectSetupAssistant,
+  ProjectSetupCandidate,
+  ProjectSetupSlot,
+  ProjectSetupIssue,
+  ProjectSetupPreview,
+  ProjectSetupConfirmInput,
+  ProjectSetupCreateInput,
+  ProjectSetupApplyInput,
+  ProjectSetupResult,
+  ProjectSetupPipelineResult,
+  ProjectSetupCreateResult
+} from './project-setup.js';
