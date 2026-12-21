@@ -1,5 +1,16 @@
 # @xpert-ai/xpert-sdk
 
+## 0.39.0
+
+### Minor Changes
+
+- 3e670cd: Expose an optional group key and display title on conversation resource cards. Cards without a group remain independent.
+- d0faa6e: Preview assistant assignments and pipeline settings for new or existing projects. Create a project with its initial pipeline, apply a confirmed setup to an existing project, or read a saved configuration.
+
+  The projects client now requires the Xpert `/api/ai/projects` routes. It sends setup creation and confirmation requests once, even when the client enables retries.
+
+- 6bd0371: Allow a successful message Widget action to request a refresh of the originating Widget without invalidating thread history.
+
 ## 0.38.0
 
 ### Minor Changes
