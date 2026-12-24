@@ -158,6 +158,8 @@ export type {
   XpertProjectTypeRef,
   XpertProjectTypeSummary,
   XpertProjectTypeCatalog,
+  XpertProjectCreateInput,
+  ProjectCreationTeam,
   XpertProjectEntry,
   XpertProjectStatus,
   XpertWorkspace,

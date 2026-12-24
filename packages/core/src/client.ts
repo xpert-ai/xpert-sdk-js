@@ -79,6 +79,7 @@ import {
   XpertProjectCreateInput,
   XpertProjectTypeRef,
   XpertProjectTypeCatalog,
+  ProjectCreationTeam,
   XpertProjectEntry,
   XpertWorkspaceFile,
   XpertWorkspaceFileListOptions,
@@ -2442,19 +2443,24 @@ function workspaceFileListParams(options: XpertWorkspaceFileListOptions) {
 }
 
 // A lost response may follow a committed project. Never replay a confirmation.
-class ProjectSetupWrites extends BaseClient {
+class ProjectWrites extends BaseClient {
+  create(input: XpertProjectCreateInput, options: { entryXpertId: string; viewKey?: string; signal?: AbortSignal }) {
+    const { entryXpertId, viewKey, signal } = options;
+    return this.fetch<XpertProject>("", { method: "POST", json: input, params: { entryXpertId, viewKey }, signal });
+  }
+
   submit<T>(path: string, input: ProjectSetupCreateInput | ProjectSetupApplyInput, signal?: AbortSignal) {
     return this.fetch<T>(path, { method: "POST", json: input, signal });
   }
 }
 
 export class ProjectsClient extends BaseClient {
-  private readonly setupWrites: ProjectSetupWrites;
+  private readonly writes: ProjectWrites;
 
   constructor(config?: ClientConfig) {
     const apiUrl = deriveXpertApiUrl(config?.apiUrl, "ai/projects");
     super({ ...config, apiUrl });
-    this.setupWrites = new ProjectSetupWrites({
+    this.writes = new ProjectWrites({
       ...config,
       apiUrl,
       callerOptions: { ...config?.callerOptions, maxRetries: 0 },
@@ -2483,8 +2489,12 @@ export class ProjectsClient extends BaseClient {
   /** Create a Project using the current interactive user's permissions. */
   async create(
     input: XpertProjectCreateInput,
-    options: { signal?: AbortSignal } = {},
+    options: { signal?: AbortSignal; entryXpertId?: string; viewKey?: string } = {},
   ): Promise<XpertProject> {
+    // Interactive confirmations carry their Assistant scope and must never be replayed.
+    if (options.entryXpertId !== undefined) {
+      return this.writes.create(input, { ...options, entryXpertId: options.entryXpertId });
+    }
     return this.fetch<XpertProject>("", {
       method: "POST",
       json: input,
@@ -2497,7 +2507,7 @@ export class ProjectsClient extends BaseClient {
   }
 
   async createWithSetup(input: ProjectSetupCreateInput, options?: { signal?: AbortSignal }): Promise<ProjectSetupCreateResult> {
-    return this.setupWrites.submit<ProjectSetupCreateResult>("/pipeline-setup/create", input, options?.signal);
+    return this.writes.submit<ProjectSetupCreateResult>("/pipeline-setup/create", input, options?.signal);
   }
 
   async previewExistingSetup(projectId: string, input: ProjectSetupPreviewInput, options?: { signal?: AbortSignal }): Promise<ProjectSetupPreview> {
@@ -2505,15 +2515,20 @@ export class ProjectsClient extends BaseClient {
   }
 
   async applySetup(projectId: string, input: ProjectSetupApplyInput, options?: { signal?: AbortSignal }): Promise<ProjectSetupResult> {
-    return this.setupWrites.submit<ProjectSetupResult>(`/${encodeURIComponent(projectId)}/pipeline-setup/apply`, input, options?.signal);
+    return this.writes.submit<ProjectSetupResult>(`/${encodeURIComponent(projectId)}/pipeline-setup/apply`, input, options?.signal);
   }
 
   async getSetupBinding(projectId: string, bindingId: string, options?: { signal?: AbortSignal }): Promise<ProjectPipelineSavedConfiguration> {
     return this.fetch<ProjectPipelineSavedConfiguration>(`/${encodeURIComponent(projectId)}/pipelines/configurations/${encodeURIComponent(bindingId)}`, { params: { protocol: 3 }, signal: options?.signal });
   }
 
-  async types(options: { xpertId?: string; signal?: AbortSignal } = {}): Promise<XpertProjectTypeCatalog> {
-    return this.fetch<XpertProjectTypeCatalog>("/types", { params: { xpertId: options.xpertId }, signal: options.signal });
+  async types(options: { xpertId?: string; purpose?: "creation"; signal?: AbortSignal } = {}): Promise<XpertProjectTypeCatalog> {
+    const { xpertId, purpose, signal } = options;
+    return this.fetch<XpertProjectTypeCatalog>("/types", { params: { xpertId, purpose }, signal });
+  }
+
+  async assistants({ xpertId, viewKey, signal }: { xpertId: string; viewKey?: string; signal?: AbortSignal }) {
+    return this.fetch<ProjectCreationTeam>("/assistants", { params: { xpertId, viewKey }, signal });
   }
 
   async typeEntry(type: XpertProjectTypeRef, options: { projectId?: string; xpertId?: string; signal?: AbortSignal } = {}): Promise<XpertProjectEntry> {
