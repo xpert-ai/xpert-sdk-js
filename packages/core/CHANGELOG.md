@@ -1,5 +1,11 @@
 # @xpert-ai/xpert-sdk
 
+## 0.39.1
+
+### Patch Changes
+
+- 4a56189: Expose manual project types, installed application teams and single-attempt project creation through the AI projects client.
+
 ## 0.39.0
 
 ### Minor Changes
