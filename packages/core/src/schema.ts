@@ -760,7 +760,15 @@ export type XpertProjectStatus = "active" | "deprecated" | "archived";
 export type XpertProjectAvailabilityStatus = "active" | "archived" | "all";
 
 export type XpertProjectTypeRef = { applicationKey: string; projectTypeKey: string };
+export type ProjectCreationTeam = {
+  projectType: XpertProjectTypeRef;
+  assistants: { id: string; name: string; requires?: string[] }[];
+  roles?: { key: string; title: string; xpertIds: string[] }[];
+};
+
 export type XpertProjectTypeSummary = XpertProjectTypeRef & {
+  /** Only installed applications can advertise team selection. */
+  creation?: "application";
   applicationTitle: RuntimeI18nText;
   title: RuntimeI18nText;
   binding: { kind: "project" } | { kind: "entity"; providerKey: string };
