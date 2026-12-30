@@ -153,6 +153,8 @@ export type {
   ThreadTask,
   StorageFile,
   XpertProject,
+  PublicProjectHistory,
+  PublicProjectTranscript,
   XpertProjectAvailabilityStatus,
   XpertProjectListOptions,
   XpertProjectTypeRef,

@@ -75,6 +75,8 @@ import {
   ThreadGoalPatchRequest,
   ThreadGoalSetRequest,
   XpertProject,
+  PublicProjectHistory,
+  PublicProjectTranscript,
   XpertProjectListOptions,
   XpertProjectCreateInput,
   XpertProjectTypeRef,
@@ -2484,6 +2486,25 @@ export class ProjectsClient extends BaseClient {
       },
       signal: options.signal,
     });
+  }
+
+  /** Read the current public project's approved history without joining the project. */
+  listPublicConversations(projectId: string, options?: ReadRequestOptions): Promise<PublicProjectHistory> {
+    return this.fetch<PublicProjectHistory>(`/${encodeURIComponent(projectId)}/public-conversations`, {
+      signal: options?.signal,
+    });
+  }
+
+  /** Read passive messages. This endpoint grants no live thread or tool access. */
+  getPublicConversation(
+    projectId: string,
+    conversationId: string,
+    options?: ReadRequestOptions,
+  ): Promise<PublicProjectTranscript> {
+    return this.fetch<PublicProjectTranscript>(
+      `/${encodeURIComponent(projectId)}/public-conversations/${encodeURIComponent(conversationId)}/messages`,
+      { signal: options?.signal },
+    );
   }
 
   /** Create a Project using the current interactive user's permissions. */

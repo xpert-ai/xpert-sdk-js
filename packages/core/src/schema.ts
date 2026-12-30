@@ -1,5 +1,6 @@
 import type { ThreadControlView } from './thread-control-view.js';
 import type { ConversationSidebarState } from './conversation-sidebar.js';
+import type { ConversationShareSnapshot } from './conversation-sharing.js';
 import type { JSONSchema7 } from "json-schema";
 import type { RuntimeResourceSkillReference, RuntimeResourcesSelection } from "./runtime-resources.js";
 import type {
@@ -778,6 +779,25 @@ export type XpertProjectTypeCatalog = { items: XpertProjectTypeSummary[]; defaul
 export type XpertProjectEntry =
   | { kind: "project"; projectId?: string; projectType: XpertProjectTypeRef }
   | { kind: "assistant"; xpertId: string; slug: string; projectId?: string; viewKey: string; selectionId?: string };
+
+/** Passive text and execution summaries scoped to one public project and its linked assistant. */
+export type PublicProjectHistory = {
+  projectName: string;
+  assistantName: string;
+  historyAvailable: boolean;
+  items: {
+    id: string;
+    kind: "conversation" | "task";
+    title: string;
+    updatedAt: string;
+  }[];
+};
+
+export type PublicProjectTranscript = {
+  messages: ConversationShareSnapshot['messages'];
+  /** Only completed, verified assistant tasks may supply a summary. */
+  execution?: { startedAt: string; completedAt: string | null };
+};
 
 export type XpertProject = {
   applicationKey?: string | null;
