@@ -15,6 +15,30 @@ function jsonResponse(value: unknown, status = 200): Response {
 }
 
 describe("ProjectsClient", () => {
+  it("reads public history with scoped credentials, encoded IDs and cancellation", async () => {
+    const fetchMock = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(jsonResponse({ historyAvailable: true, projectName: "Sample", items: [] }))
+      .mockResolvedValueOnce(jsonResponse({ messages: [] }));
+    const client = new Client({
+      apiUrl: "https://xpert.example/api/ai",
+      apiKey: "display-secret",
+      callerOptions: { fetch: fetchMock },
+    });
+    const { signal } = new AbortController();
+    await expect(client.projects.listPublicConversations("p/1", { signal })).resolves.toMatchObject({ items: [] });
+    await expect(client.projects.getPublicConversation("p/1", "c/2", { signal })).resolves.toEqual({ messages: [] });
+    expect(fetchMock.mock.calls.map(([url]) => (url as URL).pathname)).toEqual([
+      "/api/ai/projects/p%2F1/public-conversations",
+      "/api/ai/projects/p%2F1/public-conversations/c%2F2/messages",
+    ]);
+    for (const [, request] of fetchMock.mock.calls) {
+      expect(request?.signal).toBe(signal);
+      expect(request?.headers).toMatchObject({ "x-api-key": "display-secret" });
+      expect(request?.method ?? "GET").toBe("GET");
+      expect(request?.body).toBeUndefined();
+    }
+  });
+
   it("creates a Project through the scoped API and preserves cancellation", async () => {
     const project = { id: "project", name: "Acceptance", status: "active" };
     const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(jsonResponse(project, 201));

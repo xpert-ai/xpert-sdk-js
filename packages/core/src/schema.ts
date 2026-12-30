@@ -779,6 +779,25 @@ export type XpertProjectEntry =
   | { kind: "project"; projectId?: string; projectType: XpertProjectTypeRef }
   | { kind: "assistant"; xpertId: string; slug: string; projectId?: string; viewKey: string; selectionId?: string };
 
+/** Passive text and execution summaries scoped to one public project and its linked assistant. */
+export type PublicProjectHistory = {
+  projectName: string;
+  assistantName: string;
+  historyAvailable: boolean;
+  items: {
+    id: string;
+    kind: "conversation" | "task";
+    title: string;
+    updatedAt: string;
+  }[];
+};
+
+export type PublicProjectTranscript = {
+  messages: { role: "human" | "ai"; text: string }[];
+  /** Only completed, verified assistant tasks may supply a summary. */
+  execution?: { startedAt: string; completedAt: string | null };
+};
+
 export type XpertProject = {
   applicationKey?: string | null;
   projectTypeKey?: string | null;
