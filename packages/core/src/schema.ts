@@ -1,5 +1,6 @@
 import type { ThreadControlView } from './thread-control-view.js';
 import type { ConversationSidebarState } from './conversation-sidebar.js';
+import type { ConversationShareSnapshot } from './conversation-sharing.js';
 import type { JSONSchema7 } from "json-schema";
 import type { RuntimeResourceSkillReference, RuntimeResourcesSelection } from "./runtime-resources.js";
 import type {
@@ -793,7 +794,7 @@ export type PublicProjectHistory = {
 };
 
 export type PublicProjectTranscript = {
-  messages: { role: "human" | "ai"; text: string }[];
+  messages: ConversationShareSnapshot['messages'];
   /** Only completed, verified assistant tasks may supply a summary. */
   execution?: { startedAt: string; completedAt: string | null };
 };
